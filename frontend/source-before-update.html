@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>MediScan AI — Medicine Search & Hospital Orders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f7fc;
+      --surface: #ffffff;
+      --surface-soft: #eef5ff;
+      --primary: #0b63ce;
+      --primary-dark: #084b9e;
+      --primary-light: #dbeafe;
+      --accent: #0284c7;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #d9e6f6;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --danger-text: #991b1b;
+      --shadow-sm: 0 2px 8px rgba(11, 99, 206, 0.06);
+      --shadow-md: 0 8px 24px rgba(11, 99, 206, 0.1);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .telugu {
+      font-family: 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.65;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: linear-gradient(135deg, #0b63ce 0%, #0284c7 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 14px rgba(11, 99, 206, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      opacity: 0.92;
+      font-weight: 500;
+    }
+
+    .desktop-nav {
+      display: none;
+      gap: 8px;
+    }
+
+    .nav-pill {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .nav-pill.active,
+    .nav-pill:hover {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .api-badge {
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Safety Disclaimer Banner */
+    .disclaimer-banner {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .disclaimer-banner svg {
+      flex-shrink: 0;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .disclaimer-text {
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .disclaimer-text strong {
+      color: var(--primary-dark);
+    }
+
+    .disclaimer-te {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Screen Switching */
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cfe2ff;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Upload / Camera Zone */
+    .upload-zone {
+      border: 2px dashed #93c5fd;
+      background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .upload-zone.dragover {
+      border-color: var(--primary);
+      background: #dbeafe;
+    }
+
+    .upload-icon-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid #dbeafe;
+    }
+
+    .action-buttons-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s, background 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(11, 99, 206, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1.5px solid #93c5fd;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      border: 1px solid #cfe2ff;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Sample Prescriptions Strip */
+    .samples-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .samples-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sample-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .sample-chip {
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .sample-chip:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sample-chip strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--primary-dark);
+    }
+
+    .sample-chip span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Preview Panel */
+    .preview-panel {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .preview-panel.visible {
+      display: block;
+    }
+
+    .preview-frame {
+      position: relative;
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      max-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-frame img {
+      max-width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .analyze-cta {
+      width: 100%;
+      margin-top: 12px;
+      min-height: 52px;
+      font-size: 1rem;
+    }
+
+    /* Loading Scanner */
+    .scanner-loading {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .scanner-loading.visible {
+      display: block;
+    }
+
+    .pulse-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 4px solid #dbeafe;
+      border-top-color: var(--primary);
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Results Area */
+    .results-section {
+      display: none;
+    }
+
+    .results-section.visible {
+      display: block;
+    }
+
+    .unclear-alert-banner {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .unclear-alert-banner svg {
+      color: #d97706;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .unclear-alert-banner h3 {
+      font-size: 0.96rem;
+      color: var(--warn-text);
+      margin-bottom: 4px;
+    }
+
+    .unclear-alert-banner p {
+      font-size: 0.85rem;
+      color: #78350f;
+    }
+
+    /* Telugu Summary Card */
+    .telugu-summary-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fbff 100%);
+      border: 1.5px solid #93c5fd;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .telugu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .telugu-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 1.04rem;
+    }
+
+    .telugu-body {
+      font-size: 1rem;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    /* Medicine Cards */
+    .medicine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .med-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .med-card.has-unclear {
+      border: 2px dashed var(--warn-border);
+      background: #fffdf7;
+    }
+
+    .med-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .med-index {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .med-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .med-name.unclear-text {
+      color: var(--warn-text);
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .status-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .status-clear {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-unclear {
+      background: #fef3c7;
+      color: var(--warn-text);
+      border: 1px solid #fcd34d;
+    }
+
+    /* Separate 5-Field Grid */
+    .med-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .med-field {
+      background: #f8fbff;
+      border: 1px solid #e2ecf8;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .med-field.field-unclear {
+      background: #fef3c7;
+      border: 1.5px dashed #f59e0b;
+    }
+
+    .field-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 3px;
+    }
+
+    .field-label-te {
+      font-weight: 600;
+      color: var(--primary-dark);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .field-value {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .field-unclear .field-value {
+      color: var(--warn-text);
+    }
+
+    .med-telugu-box {
+      background: #f0f7ff;
+      border: 1px solid #cfe2ff;
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 0.92rem;
+      color: #0f172a;
+    }
+
+    .med-unclear-note {
+      margin-top: 10px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.83rem;
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    /* History Screen */
+    .history-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 99, 206, 0.12);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      flex-shrink: 0;
+    }
+
+    .history-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .history-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .history-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+
+    /* Settings & Guide */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .guide-step {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .guide-step strong {
+      color: var(--primary-dark);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.94rem;
+    }
+
+    .guide-step p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Mobile Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .bottom-nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Desktop Adjustments */
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 24px;
+      }
+      .desktop-nav {
+        display: flex;
+      }
+      .bottom-nav {
+        display: none;
+      }
+      .toast {
+        bottom: 24px;
+      }
+    }
+  <style>
+    #screen-scan, #screen-history, #screen-settings { display:none !important; }
+    .desktop-nav [data-screen="scan"], .desktop-nav [data-screen="history"], .desktop-nav [data-screen="settings"] { display:none !important; }
+  </style>
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>
+            <path d="M14 12h4m-2-2v4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">MediScan AI</div>
+          <div class="brand-sub telugu">Medicine Search • Hospital Orders • Medical Shop</div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Main navigation">
+        
+        <button class="nav-pill" data-screen="medicine-search"><span>Medicine Search</span></button>
+        <button class="nav-pill active" data-screen="portal"><span>Hospital / Shop Portal</span></button>
+        
+      </nav>
+
+      <button class="api-badge" id="api-status-badge" title="Configure Gemini Vision API">
+        Demo Mode
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Persistent Educational Disclaimer -->
+    <section class="disclaimer-banner" aria-label="Medical disclaimer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="16" x2="12" y2="12"/>
+        <line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <div>
+        <div class="disclaimer-text">
+          <strong>Educational Assistant Only:</strong> MediScan AI helps you read and understand prescriptions. It is <strong>not</strong> a substitute for a doctor or pharmacist. Never change prescribed doses or guess unclear handwriting.
+        </div>
+        <div class="disclaimer-te telugu">
+          <strong>ముఖ్య గమనిక:</strong> ఇది కేవలం ప్రిస్క్రిప్షన్‌ను అర్థం చేసుకోవడానికి మాత్రమే. డాక్టర్ లేదా ఫార్మసిస్ట్ సలహాకు ప్రత్యామ్నాయం కాదు. మందుల మోతాదును ఎప్పుడూ మీ అంతట మీరు మార్చుకోకండి.
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 1: SCAN -->
+    <section id="screen-scan" class="screen">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="step-badge">Step 1 · Add Prescription Image</span>
+            <h2 style="margin-top:6px;">Upload or Capture Prescription</h2>
+            <p class="subtitle telugu">డాక్టర్ రాసిన ప్రిస్క్రిప్షన్ ఫోటో తీయండి లేదా అప్‌లోడ్ చేయండి</p>
+          </div>
+        </div>
+
+        <div class="upload-zone" id="drop-zone">
+          <div class="upload-icon-circle">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
+          </div>
+          <p style="font-weight:700; font-size:0.98rem;">Take a clear photo in good lighting</p>
+          <p class="subtitle">Supports JPG, PNG, WEBP — Keep the paper flat and readable</p>
+
+          <div class="action-buttons-row">
+            <label class="btn btn-primary" for="camera-input">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Take Photo
+            </label>
+            <label class="btn btn-outline" for="file-input">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              Upload Image
+            </label>
+          </div>
+
+          <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
+          <input type="file" id="file-input" accept="image/*" hidden />
+
+          <!-- Built-in Realistic Sample Prescriptions -->
+          <div class="samples-box">
+            <div class="samples-label">
+              <span>Or try a sample prescription (Instant Demo):</span>
+            </div>
+            <div class="sample-chips">
+              <button type="button" class="sample-chip" data-sample="clear">
+                <strong>Sample 1: Fever & Cough</strong>
+                <span>Clear handwriting · 3 medicines</span>
+              </button>
+              <button type="button" class="sample-chip" data-sample="unclear">
+                <strong>Sample 2: Smudged / Unclear</strong>
+                <span>Shows uncertain handwriting alerts</span>
+              </button>
+              <button type="button" class="sample-chip" data-sample="chronic">
+                <strong>Sample 3: BP & Sugar Care</strong>
+                <span>Morning/Night schedule · 3 medicines</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image Preview -->
+        <div class="preview-panel" id="preview-panel">
+          <div class="preview-frame">
+            <img id="preview-image" alt="Selected prescription preview" />
+          </div>
+          <div class="preview-toolbar">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-sm" id="rotate-btn">Rotate 90°</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="clear-image-btn">Remove Photo</button>
+            </div>
+            <span id="image-source-tag" class="step-badge">Ready to scan</span>
+          </div>
+
+          <button type="button" class="btn btn-primary analyze-cta" id="analyze-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/>
+            </svg>
+            Scan & Explain in Telugu
+          </button>
+        </div>
+
+        <!-- Scanning Spinner -->
+        <div class="scanner-loading" id="scanner-loading">
+          <div class="pulse-ring"></div>
+          <h3>Reading Handwriting Carefully...</h3>
+          <p class="subtitle telugu">ప్రిస్క్రిప్షన్‌లోని అక్షరాలను జాగ్రత్తగా పరిశీలిస్తున్నాము...</p>
+          <p class="subtitle" style="margin-top:6px;">Unclear words will be flagged instead of guessed.</p>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <section class="results-section" id="results-section" aria-live="polite">
+        <!-- Unclear Handwriting Warning Banner -->
+        <div class="unclear-alert-banner" id="unclear-alert-banner" style="display:none;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <div>
+            <h3>Unclear Handwriting Highlighted — Please Verify</h3>
+            <p id="unclear-banner-desc">
+              Some medicine names or dosages could not be read clearly. MediScan AI never guesses unclear text.
+            </p>
+            <p class="telugu" style="margin-top:4px; font-weight:600; color:#92400e;">
+              కొన్ని మందుల పేర్లు లేదా మోతాదు స్పష్టంగా కనిపించలేదు. దయచేసి ఊహించకుండా డాక్టర్ లేదా ఫార్మసిస్ట్‌ను అడిగి నిర్ధారించుకోండి.
+            </p>
+          </div>
+        </div>
+
+        <!-- Simple Telugu Explanation Card -->
+        <div class="telugu-summary-card">
+          <div class="telugu-header">
+            <div class="telugu-title telugu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              సులభమైన తెలుగులో వివరణ (Simple Telugu Summary)
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="speak-telugu-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              Listen (వినండి)
+            </button>
+          </div>
+          <div class="telugu-body telugu" id="telugu-summary-text"></div>
+        </div>
+
+        <!-- Medicines Breakdown -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="step-badge">Step 2 · Medicine Breakdown</span>
+              <h2 style="margin-top:6px;">Identified Medicines (<span id="med-count">0</span>)</h2>
+              <p class="subtitle">Name, strength, dosage, frequency, and duration listed separately</p>
+            </div>
+          </div>
+
+          <div class="medicine-list" id="medicine-list"></div>
+
+          <div style="margin-top:14px; padding:12px; background:#f8fbff; border:1px solid var(--border); border-radius:var(--radius-md); font-size:0.83rem; color:var(--text-muted);">
+            <strong>General Advice from Prescription:</strong>
+            <span id="general-instructions">None noted.</span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- SCREEN 2: HISTORY -->
+    <section id="screen-history" class="screen">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Prescription History</h2>
+            <p class="subtitle telugu">మీరు స్కాన్ చేసిన పాత ప్రిస్క్రిప్షన్ల వివరాలు</p>
+          </div>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="clear-history-btn">Clear All</button>
+        </div>
+
+        <div class="history-toolbar">
+          <input type="search" class="input-control" id="history-search" placeholder="Search medicine name or note..." />
+        </div>
+
+        <div class="history-list" id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- MEDICINE SEARCH -->
+    <section id="screen-medicine-search" class="screen">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="step-badge">Medicine Information</span>
+            <h2 style="margin-top:6px;">Search a Medicine</h2>
+            <p class="subtitle telugu">మందు పేరు లేదా బ్రాండ్ పేరు టైప్ చేసి వివరాలు తెలుసుకోండి</p>
+          </div>
+        </div>
+        <label for="medicine-query" style="display:block;font-weight:700;margin-bottom:6px;">Medicine name / brand / strength</label>
+        <input id="medicine-query" class="input-control" type="search" placeholder="e.g. Paracetamol 500 mg" autocomplete="off" />
+        <button type="button" class="btn btn-primary" id="medicine-search-btn" style="margin-top:12px;width:100%;">Search Medicine</button>
+        <p class="subtitle telugu" style="margin-top:10px;">మందు పేరు ఒక్కటితో ఎప్పుడు, ఎంత మోతాదులో వాడాలో నిర్ణయించలేం. ప్రిస్క్రిప్షన్‌లో స్పష్టంగా ఉన్న సూచనలనే అనుసరించాలి.</p>
+        <div id="medicine-search-status" role="status" style="margin-top:14px;"></div>
+        <div id="medicine-search-result" style="margin-top:14px;"></div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <strong>Important / ముఖ్య గమనిక</strong>
+        <p class="subtitle" style="margin-top:8px;">AI ఇచ్చే సమాచారం సాధారణ విద్యాపరమైన సమాచారం మాత్రమే. ఒకేలా వినిపించే బ్రాండ్ పేర్లు లేదా వేర్వేరు కాంబినేషన్ మందులు ఉండవచ్చు. Active ingredient, strength, manufacturer వివరాలు సరిపోలకపోతే మందు గుర్తింపు నిర్ధారించబడలేదని భావించండి. వాడే ముందు ఫార్మసిస్ట్ లేదా డాక్టర్‌ను అడగండి.</p>
+      </div>
+    </section>
+
+
+    <!-- BUSINESS PORTAL: prototype UI; production requires secure backend -->
+    <section id="screen-portal" class="screen active">
+      <div class="card">
+        <div class="card-header"><div><span class="step-badge">MediScan Business</span><h2 style="margin-top:6px">Hospital & Medical Shop Portal</h2><p class="subtitle telugu">హాస్పిటల్ రిజిస్ట్రేషన్, మందుల ఆర్డర్లు, డెలివరీ నిర్వహణ</p></div></div>
+        <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+          <button class="btn btn-primary" id="show-register">Hospital Registration</button>
+          <button class="btn btn-secondary" id="show-login">Login / Open Dashboard</button>
+        </div>
+        <div id="hospital-register" style="display:none;margin-top:18px">
+          <h3>Hospital Registration (Maximum 20)</h3>
+          <p class="subtitle">Admin approval is required before hospital login is activated.</p>
+          <label>Hospital name</label><input class="input-control" id="reg-hospital" placeholder="Hospital / Clinic name">
+          <label style="display:block;margin-top:8px">Contact person name</label><input class="input-control" id="reg-person" placeholder="Doctor / Admin name">
+          <label style="display:block;margin-top:8px">Phone number</label><input class="input-control" id="reg-phone" type="tel" placeholder="10-digit mobile number">
+          <label style="display:block;margin-top:8px">Email</label><input class="input-control" id="reg-email" type="email" placeholder="hospital@example.com">
+          <label style="display:block;margin-top:8px">Location (type address)</label><input class="input-control" id="reg-location" placeholder="Area, city, address">
+          <label style="display:block;margin-top:8px">Hospital photo / logo</label><input class="input-control" id="reg-photo" type="file" accept="image/*">
+          <button class="btn btn-primary" id="register-hospital" style="margin-top:12px;width:100%">Submit for Admin Approval</button>
+          <p class="subtitle" id="register-status" style="margin-top:8px"></p>
+        </div>
+        <div id="portal-login" style="display:none;margin-top:18px">
+          <h3>Portal Login</h3><label>Select role</label><select class="input-control" id="portal-role"><option value="hospital">Doctor / Hospital</option><option value="shop">Medical Shop / Pharmacist</option><option value="delivery">Delivery</option><option value="admin">Admin</option></select>
+          <label style="display:block;margin-top:8px">Hospital name (for hospital login)</label><input class="input-control" id="login-hospital" placeholder="Registered hospital name">
+          <label style="display:block;margin-top:8px">Registered phone number</label><input class="input-control" id="login-phone" type="tel" placeholder="Phone number">
+          <button class="btn btn-primary" id="portal-login-btn" style="margin-top:12px;width:100%">Continue</button>
+          <p class="subtitle" id="login-status" style="margin-top:8px"></p>
+        </div>
+      </div>
+      <div class="card" id="portal-dashboard" style="display:none;margin-top:16px">
+        <div class="card-header"><div><h2 id="dashboard-title">Dashboard</h2><p class="subtitle" id="dashboard-subtitle"></p></div><button class="btn btn-secondary btn-sm" id="portal-logout">Logout</button></div>
+        <div id="dashboard-content"></div>
+      </div>
+      <div class="card" style="margin-top:16px"><strong>Important setup note</strong><p class="subtitle" style="margin-top:8px">This file is a front-end prototype. Registration, approval, login, order privacy, calling/messaging, and delivery assignment need a secure online backend before real hospital/patient data or real orders are used. Demo data is stored only in this browser and is not secure authentication.</p></div>
+    </section>
+
+    <!-- SCREEN 3: AI SETUP & GUIDE -->
+    <section id="screen-settings" class="screen">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Live AI Vision Setup (Gemini)</h2>
+            <p class="subtitle">Connect a Google Gemini API key to scan your own real prescription photos</p>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label for="api-key-input" style="display:block; font-weight:700; font-size:0.86rem; margin-bottom:6px;">
+              Gemini API Key (Stored locally in your browser only)
+            </label>
+            <input type="password" id="api-key-input" class="input-control" placeholder="AIza..." autocomplete="off" />
+          </div>
+
+          <div>
+            <label for="model-select" style="display:block; font-weight:700; font-size:0.86rem; margin-bottom:6px;">
+              AI Vision Model
+            </label>
+            <select id="model-select" class="input-control">
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Faster)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Legacy)</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="save-settings-btn">Save Settings</button>
+            <button type="button" class="btn btn-outline" id="remove-key-btn">Remove API Key (Use Demo Mode)</button>
+          </div>
+
+          <p class="subtitle" style="font-size:0.8rem;">
+            Your API key stays inside your device's browser <code>localStorage</code> and is sent directly to Google's Gemini API only when you tap "Scan & Explain". Without an API key, you can still test the 3 built-in sample prescriptions.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>How MediScan AI Works Safely</h2>
+        <p class="subtitle telugu">ఈ యాప్‌ను సురక్షితంగా ఎలా ఉపయోగించాలి?</p>
+
+        <div class="guide-grid">
+          <div class="guide-step">
+            <strong>1. Clear Photo First</strong>
+            <p>Hold your phone steady in bright light. Avoid shadows or folded paper.</p>
+          </div>
+          <div class="guide-step">
+            <strong>2. Zero Guessing Policy</strong>
+            <p>If handwriting is smudged or unclear, MediScan highlights it in yellow instead of inventing a medicine name or dose.</p>
+          </div>
+          <div class="guide-step">
+            <strong>3. Simple Telugu Meaning</strong>
+            <p>Each medicine is explained in everyday Telugu so patients and family members can understand easily.</p>
+          </div>
+          <div class="guide-step">
+            <strong>4. Always Confirm with Pharmacist</strong>
+            <p>Never start, stop, or change doses without checking with your doctor or licensed pharmacist.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="bottom-nav-btn" data-screen="medicine-search"><span>Search</span></button>
+    <button type="button" class="bottom-nav-btn active" data-screen="portal"><span>Portal</span></button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_HISTORY_KEY = 'mediscan_history_v1';
+      const STORAGE_API_KEY = 'mediscan_gemini_api_key';
+      const STORAGE_MODEL_KEY = 'mediscan_gemini_model';
+
+      // App State
+      let currentImageDataUrl = null;
+      let currentSampleKey = null;
+      let currentRotation = 0;
+      let lastResult = null;
+
+      // DOM Elements
+      const screens = {
+        scan: document.getElementById('screen-scan'),
+        history: document.getElementById('screen-history'),
+        'medicine-search': document.getElementById('screen-medicine-search'),
+        portal: document.getElementById('screen-portal'),
+        settings: document.getElementById('screen-settings')
+      };
+
+      const dropZone = document.getElementById('drop-zone');
+      const cameraInput = document.getElementById('camera-input');
+      const fileInput = document.getElementById('file-input');
+      const previewPanel = document.getElementById('preview-panel');
+      const previewImage = document.getElementById('preview-image');
+      const rotateBtn = document.getElementById('rotate-btn');
+      const clearImageBtn = document.getElementById('clear-image-btn');
+      const imageSourceTag = document.getElementById('image-source-tag');
+      const analyzeBtn = document.getElementById('analyze-btn');
+      const scannerLoading = document.getElementById('scanner-loading');
+      const resultsSection = document.getElementById('results-section');
+      const unclearAlertBanner = document.getElementById('unclear-alert-banner');
+      const unclearBannerDesc = document.getElementById('unclear-banner-desc');
+      const teluguSummaryText = document.getElementById('telugu-summary-text');
+      const medicineListEl = document.getElementById('medicine-list');
+      const medCountEl = document.getElementById('med-count');
+      const generalInstructionsEl = document.getElementById('general-instructions');
+      const speakTeluguBtn = document.getElementById('speak-telugu-btn');
+
+      const historyListEl = document.getElementById('history-list');
+      const historySearchEl = document.getElementById('history-search');
+      const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+      const apiStatusBadge = document.getElementById('api-status-badge');
+      const apiKeyInput = document.getElementById('api-key-input');
+      const modelSelect = document.getElementById('model-select');
+      const saveSettingsBtn = document.getElementById('save-settings-btn');
+      const removeKeyBtn = document.getElementById('remove-key-btn');
+      const toastEl = document.getElementById('toast');
+      const medicineQueryEl = document.getElementById('medicine-query');
+      const medicineSearchBtn = document.getElementById('medicine-search-btn');
+      const medicineSearchStatus = document.getElementById('medicine-search-status');
+      const medicineSearchResult = document.getElementById('medicine-search-result');
+
+      // Realistic Built-in Sample Prescriptions (Generated cleanly on Canvas + Ground-Truth Educational Demo Data)
+      const SAMPLE_PRESCRIPTIONS = {
+        clear: {
+          title: 'Fever & Cough Prescription (Sample 1)',
+          lines: [
+            'Dr. R. Srinivas Rao, MBBS',
+            'Sri Sai Clinic, Hyderabad   Date: 28/11/2026',
+            '------------------------------------------',
+            'Rx',
+            '1. Tab. Paracetamol 650 mg',
+            '   1 tab   1-0-1 (After food) x 3 days',
+            '',
+            '2. Tab. Cetirizine 10 mg',
+            '   1 tab   0-0-1 (At night) x 5 days',
+            '',
+            '3. Syp. Ambroxol 15 mg/5 ml',
+            '   5 ml    1-1-1 (After food) x 5 days',
+            '',
+            'Advice: Drink warm water. Rest well.'
+          ],
+          result: {
+            prescription_label: 'Fever & Cough (Sample 1)',
+            has_unclear_items: false,
+            unclear_summary: '',
+            telugu_summary: 'ఈ ప్రిస్క్రిప్షన్‌లో జ్వరం మరియు దగ్గు తగ్గడానికి మూడు మందులు రాశారు. పారాసెటమాల్ 650 mg ఉదయం మరియు రాత్రి భోజనం తర్వాత వేసుకోవాలి. సిట్రిజిన్ 10 mg రాత్రి పడుకునే ముందు ఒకటి వేసుకోవాలి. ఆంబ్రోక్సాల్ సిరప్ రోజుకు మూడు సార్లు 5 ml చొప్పున భోజనం తర్వాత తీసుకోవాలి. గోరువెచ్చని నీరు తాగడం మరియు విశ్రాంతి తీసుకోవడం మంచిది.',
+            general_instructions: 'Drink warm water and take adequate rest. Follow exact doses written by the doctor.',
+            medicines: [
+              {
+                medicine_name: 'Paracetamol (Tab)',
+                strength: '650 mg',
+                dosage: '1 tablet',
+                frequency: 'Twice daily (Morning & Night, after food)',
+                duration: '3 days',
+                status: 'clear',
+                unclear_fields: [],
+                unclear_note: '',
+                telugu_explanation: 'జ్వరం లేదా ఒళ్లు నొప్పుల కోసం: ఉదయం 1, రాత్రి 1 బిళ్ల భోజనం తర్వాత 3 రోజుల పాటు వేసుకోవాలి.'
+              },
+              {
+                medicine_name: 'Cetirizine (Tab)',
+                strength: '10 mg',
+                dosage: '1 tablet',
+                frequency: 'Once daily (At night)',
+                duration: '5 days',
+                status: 'clear',
+                unclear_fields: [],
+                unclear_note: '',
+                telugu_explanation: 'జలుబు లేదా అలర్జీ లక్షణాల కోసం: రాత్రి సమయంలో రోజుకు ఒక బిళ్ల చొప్పున 5 రోజులు వేసుకోవాలి.'
+              },
+              {
+                medicine_name: 'Ambroxol (Syrup)',
+                strength: '15 mg / 5 ml',
+                dosage: '5 ml',
+                frequency: 'Three times daily (Morning, Afternoon & Night, after food)',
+                duration: '5 days',
+                status: 'clear',
+                unclear_fields: [],
+                unclear_note: '',
+                telugu_explanation: 'కఫం మరియు దగ్గు తగ్గడానికి: ఉదయం, మధ్యాహ్నం, రాత్రి భోజనం తర్వాత 5 ml సిరప్ 5 రోజుల పాటు తీసుకోవాలి.'
+              }
+            ]
+          }
+        },
+        unclear: {
+          title: 'Smudged Handwriting Prescription (Sample 2)',
+          lines: [
+            'Dr. K. Lakshmi, MD',
+            'Care Medical Center        Date: 28/11/2026',
+            '------------------------------------------',
+            'Rx',
+            '1. Tab. Azithromycin [smudged: 250 or 500?] mg',
+            '   1 tab   1-0-0 (Before food) x 3 days',
+            '',
+            '2. Cap. Pantoprazole 40 mg',
+            '   1 cap   1-0-0 (Before breakfast) x 7 days',
+            '',
+            '3. [Unclear handwritten word: A...xil?] ???',
+            '   [Unclear dose & duration - ink smudged]'
+          ],
+          smudgeRects: [
+            { x: 255, y: 174, w: 120, h: 24 },
+            { x: 52, y: 292, w: 320, h: 48 }
+          ],
+          result: {
+            prescription_label: 'Smudged Prescription (Sample 2)',
+            has_unclear_items: true,
+            unclear_summary: 'Line 1 strength (250 mg vs 500 mg) is smudged, and Line 3 medicine name, dosage, and duration are unreadable.',
+            telugu_summary: 'ఈ ప్రిస్క్రిప్షన్‌లో కొన్ని అక్షరాలు సరిగ్గా కనిపించడం లేదు. రెండవ మందు పాంటోప్రజోల్ 40 mg ఉదయం అల్పాహారానికి ముందు 7 రోజులు వేసుకోవాలని స్పష్టంగా ఉంది. కానీ మొదటి మందు శక్తి (250 mg లేదా 500 mg) మరియు మూడవ మందు పేరు, మోతాదు అస్పష్టంగా ఉన్నాయి. వీటిని ఊహించకుండా తప్పనిసరిగా మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌ను అడిగి నిర్ధారించుకోండి.',
+            general_instructions: 'Verify all highlighted unclear items with your doctor or pharmacist before buying or taking any medicine.',
+            medicines: [
+              {
+                medicine_name: 'Azithromycin (Tab)',
+                strength: 'Unclear (smudged — 250 mg or 500 mg?)',
+                dosage: '1 tablet',
+                frequency: 'Once daily (Morning, before food)',
+                duration: '3 days',
+                status: 'unclear',
+                unclear_fields: ['strength'],
+                unclear_note: 'The strength number is smudged. Do not guess between 250 mg and 500 mg — verify with pharmacist.',
+                telugu_explanation: 'ఉదయం ఖాళీ కడుపుతో రోజుకు 1 బిళ్ల 3 రోజులు అని ఉంది, కానీ దీని శక్తి (mg) స్పష్టంగా లేదు. ఫార్మసిస్ట్‌ను అడిగి నిర్ధారించుకోండి.'
+              },
+              {
+                medicine_name: 'Pantoprazole (Cap)',
+                strength: '40 mg',
+                dosage: '1 capsule',
+                frequency: 'Once daily (Before breakfast)',
+                duration: '7 days',
+                status: 'clear',
+                unclear_fields: [],
+                unclear_note: '',
+                telugu_explanation: 'కడుపులో మంట లేదా గ్యాస్ తగ్గడానికి: ఉదయం టిఫిన్ తినడానికి ముందు రోజుకు ఒక క్యాప్సుల్ చొప్పున 7 రోజులు వేసుకోవాలి.'
+              },
+              {
+                medicine_name: '[Unclear Handwriting — Could Not Read]',
+                strength: 'Not readable',
+                dosage: 'Not readable',
+                frequency: 'Not readable',
+                duration: 'Not readable',
+                status: 'unclear',
+                unclear_fields: ['medicine_name', 'strength', 'dosage', 'frequency', 'duration'],
+                unclear_note: 'Heavy ink smudge covers the third medicine line. Show the original paper prescription to a pharmacist.',
+                telugu_explanation: 'మూడవ మందు పేరు, శక్తి, మోతాదు ఇంక్ మరక వల్ల స్పష్టంగా లేవు. దయచేసి ఒరిజినల్ కాగితాన్ని ఫార్మసిస్ట్‌కు చూపించండి.'
+              }
+            ]
+          }
+        },
+        chronic: {
+          title: 'BP & Sugar Care Prescription (Sample 3)',
+          lines: [
+            'Dr. M. Venkatesh, MD (Gen Med)',
+            'City Heart & Diabetes Clinic',
+            '------------------------------------------',
+            'Rx',
+            '1. Tab. Metformin 500 mg',
+            '   1 tab   1-0-1 (After meals) x 30 days',
+            '',
+            '2. Tab. Amlodipine 5 mg',
+            '   1 tab   1-0-0 (Morning) x 30 days',
+            '',
+            '3. Tab. Atorvastatin 10 mg',
+            '   1 tab   0-0-1 (At bedtime) x 30 days',
+            '',
+            'Advice: Low salt & low sugar diet. Review after 1 month.'
+          ],
+          result: {
+            prescription_label: 'BP & Sugar Care (Sample 3)',
+            has_unclear_items: false,
+            unclear_summary: '',
+            telugu_summary: 'ఇది షుగర్, బీపీ మరియు కొలెస్ట్రాల్ నియంత్రణకు సంబంధించిన 30 రోజుల మందుల జాబితా. మెట్‌ఫార్మిన్ 500 mg ఉదయం మరియు రాత్రి భోజనం తర్వాత వేసుకోవాలి. అమ్లోడిపైన్ 5 mg ఉదయం పూట ఒకసారి వేసుకోవాలి. అటోర్వాస్టాటిన్ 10 mg రాత్రి పడుకునే ముందు వేసుకోవాలి. ఉప్పు మరియు చక్కెర తక్కువగా తీసుకోవాలి, నెల తర్వాత మళ్ళీ డాక్టర్‌ను కలవాలి.',
+            general_instructions: 'Follow low-salt and low-sugar diet. Review with doctor after 1 month.',
+            medicines: [
+              {
+                medicine_name: 'Metformin (Tab)',
+                strength: '500 mg',
+                dosage: '1 tablet',
+                frequency: 'Twice daily (Morning & Night, after meals)',
+                duration: '30 days',
+                status: 'clear',
+                unclear_fields: [],
+                unclear_note: '',
+                telugu_explanation: 'షుగర్ నియంత్రణ కోసం: ఉదయం 1, రాత్రి 1 బిళ్ల భోజనం తర్వాత 30 రోజుల పాటు వేసుకోవాలి.'
+              },
+              {
+                medicine_name: 'Amlodipine (Tab)',
+                strength: '5 mg',
+                dosage: '1 tablet',
+                frequency: 'Once daily (Morning)',
+                duration: '30 days',
+                status: 'clear',
+                unclear_fields: [],
+                unclear_note: '',
+                telugu_explanation: 'బీపీ నియంత్రణ కోసం: ప్రతిరోజూ ఉదయం 1 బిళ్ల చొప్పున 30 రోజులు వేసుకోవాలి.'
+              },
+              {
+                medicine_name: 'Atorvastatin (Tab)',
+                strength: '10 mg',
+                dosage: '1 tablet',
+                frequency: 'Once daily (At bedtime)',
+                duration: '30 days',
+                status: 'clear',
+                unclear_fields: [],
+                unclear_note: '',
+                telugu_explanation: 'కొలెస్ట్రాల్ నియంత్రణ కోసం: ప్రతిరోజూ రాత్రి పడుకునే ముందు 1 బిళ్ల 30 రోజుల పాటు వేసుకోవాలి.'
+              }
+            ]
+          }
+        }
+      };
+
+      function generateSampleImage(sampleKey) {
+        const sample = SAMPLE_PRESCRIPTIONS[sampleKey];
+        const canvas = document.createElement('canvas');
+        canvas.width = 680;
+        canvas.height = 460;
+        const ctx = canvas.getContext('2d');
+
+        // Paper background
+        ctx.fillStyle = '#fdfcf7';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Subtle notebook lines
+        ctx.strokeStyle = '#e6eef8';
+        ctx.lineWidth = 1;
+        for (let y = 78; y < 440; y += 28) {
+          ctx.beginPath();
+          ctx.moveTo(28, y);
+          ctx.lineTo(652, y);
+          ctx.stroke();
+        }
+
+        // Header Accent
+        ctx.fillStyle = '#0b63ce';
+        ctx.fillRect(0, 0, canvas.width, 10);
+
+        // Text rendering
+        sample.lines.forEach((line, idx) => {
+          const y = 44 + idx * 28;
+          if (idx === 0) {
+            ctx.font = 'bold 20px Georgia, serif';
+            ctx.fillStyle = '#0b63ce';
+          } else if (idx === 1) {
+            ctx.font = '14px sans-serif';
+            ctx.fillStyle = '#475569';
+          } else if (line === 'Rx') {
+            ctx.font = 'italic bold 24px Georgia, serif';
+            ctx.fillStyle = '#0f172a';
+          } else {
+            ctx.font = 'italic 18px Georgia, serif';
+            ctx.fillStyle = '#1e293b';
+          }
+          ctx.fillText(line, 36, y);
+        });
+
+        // Optional smudges for Sample 2
+        if (sample.smudgeRects) {
+          sample.smudgeRects.forEach(r => {
+            ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+            ctx.beginPath();
+            ctx.roundRect(r.x, r.y, r.w, r.h, 8);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.4)';
+            ctx.fillRect(r.x + 10, r.y + 8, r.w - 22, 6);
+          });
+        }
+
+        return canvas.toDataURL('image/png');
+      }
+
+      // Utility: Toast Notification
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 3000);
+      }
+
+      // Navigation
+      function switchScreen(name) {
+        Object.entries(screens).forEach(([key, el]) => {
+          el.classList.toggle('active', key === name);
+        });
+        document.querySelectorAll('[data-screen]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.screen === name);
+        });
+        if (name === 'history') renderHistory();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-screen]').forEach(btn => {
+        btn.addEventListener('click', () => switchScreen(btn.dataset.screen));
+      });
+
+      apiStatusBadge.addEventListener('click', () => switchScreen('settings'));
+
+      // Settings Management
+      function loadSettings() {
+        const key = localStorage.getItem(STORAGE_API_KEY) || '';
+        const model = localStorage.getItem(STORAGE_MODEL_KEY) || 'gemini-3.8-flash';
+        apiKeyInput.value = key;
+        modelSelect.value = model;
+        if (key) {
+          apiStatusBadge.textContent = 'AI Vision Active';
+          apiStatusBadge.style.background = 'rgba(16, 185, 129, 0.25)';
+        } else {
+          apiStatusBadge.textContent = 'Demo Mode';
+          apiStatusBadge.style.background = 'rgba(255, 255, 255, 0.2)';
+        }
+      }
+
+      saveSettingsBtn.addEventListener('click', () => {
+        const key = apiKeyInput.value.trim();
+        const model = modelSelect.value;
+        if (key) {
+          localStorage.setItem(STORAGE_API_KEY, key);
+        } else {
+          localStorage.removeItem(STORAGE_API_KEY);
+        }
+        localStorage.setItem(STORAGE_MODEL_KEY, model);
+        loadSettings();
+        showToast(key ? 'Gemini Vision API settings saved!' : 'Switched to Demo Mode.');
+      });
+
+      removeKeyBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_API_KEY);
+        apiKeyInput.value = '';
+        loadSettings();
+        showToast('API key removed. Demo Mode active.');
+      });
+
+      // Image Handling & Compression
+      function compressImage(dataUrl, maxWidth = 1280) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.86));
+          };
+          img.src = dataUrl;
+        });
+      }
+
+      function createThumbnail(dataUrl) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 160;
+            canvas.height = 160;
+            const ctx = canvas.getContext('2d');
+            const scale = Math.max(160 / img.width, 160 / img.height);
+            const w = img.width * scale;
+            const h = img.height * scale;
+            ctx.drawImage(img, (160 - w) / 2, (160 - h) / 2, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = dataUrl;
+        });
+      }
+
+      async function setSelectedImage(dataUrl, label = 'Custom Photo', sampleKey = null) {
+        currentImageDataUrl = await compressImage(dataUrl);
+        currentSampleKey = sampleKey;
+        currentRotation = 0;
+        previewImage.src = currentImageDataUrl;
+        previewImage.style.transform = 'rotate(0deg)';
+        imageSourceTag.textContent = label;
+        previewPanel.classList.add('visible');
+        resultsSection.classList.remove('visible');
+      }
+
+      function handleFileUpload(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select a valid image file (JPG, PNG, WEBP).');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => setSelectedImage(e.target.result, 'Uploaded Photo', null);
+        reader.readAsDataURL(file);
+      }
+
+      cameraInput.addEventListener('change', (e) => handleFileUpload(e.target.files[0]));
+      fileInput.addEventListener('change', (e) => handleFileUpload(e.target.files[0]));
+
+      // Drag and drop
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) handleFileUpload(e.dataTransfer.files[0]);
+      });
+
+      // Sample buttons
+      document.querySelectorAll('.sample-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.sample;
+          const imgUrl = generateSampleImage(key);
+          setSelectedImage(imgUrl, SAMPLE_PRESCRIPTIONS[key].title, key);
+          showToast('Sample loaded. Tap "Scan & Explain in Telugu".');
+        });
+      });
+
+      rotateBtn.addEventListener('click', () => {
+        currentRotation = (currentRotation + 90) % 360;
+        previewImage.style.transform = `rotate(${currentRotation}deg)`;
+      });
+
+      clearImageBtn.addEventListener('click', () => {
+        currentImageDataUrl = null;
+        currentSampleKey = null;
+        cameraInput.value = '';
+        fileInput.value = '';
+        previewPanel.classList.remove('visible');
+        resultsSection.classList.remove('visible');
+      });
+
+      // Gemini Vision API Call with Strict Anti-Hallucination Prompt
+      async function analyzeWithGemini(imageDataUrl, apiKey, model) {
+        const base64Data = imageDataUrl.split(',')[1];
+        const mimeType = imageDataUrl.split(';')[0].split(':')[1] || 'image/jpeg';
+
+        const systemInstruction = `You are MediScan AI, an educational prescription-reading assistant.
+STRICT SAFETY RULES:
+1. Read ONLY what is visibly written in the prescription image. NEVER invent, fabricate, or guess medicine names, strengths, dosages, frequencies, or durations.
+2. If any medicine name or any field (strength, dosage, frequency, duration) is blurry, smudged, cut off, or ambiguous, mark that medicine's "status" as "unclear", include the uncertain field names in "unclear_fields", write "[Unclear handwriting — verify with pharmacist]" or describe what is unreadable, and explain why in "unclear_note".
+3. NEVER recommend changing prescribed doses. Always remind the user in Telugu that this is for educational understanding only and to consult a doctor or pharmacist.
+4. Provide a simple, beginner-friendly explanation in everyday spoken Telugu ("telugu_summary" and per-medicine "telugu_explanation").
+5. Return ONLY valid JSON matching this exact structure:
+{
+  "prescription_label": "short label (e.g. Clinic name or date if visible, else 'Prescription Scan')",
+  "has_unclear_items": boolean,
+  "unclear_summary": "short English summary of what is unclear, or empty string",
+  "telugu_summary": "overall explanation in simple Telugu",
+  "general_instructions": "any written advice (like diet/rest) or 'None noted.'",
+  "medicines": [
+    {
+      "medicine_name": "string or '[Unclear handwriting — verify with pharmacist]'",
+      "strength": "string or 'Unclear / Not specified'",
+      "dosage": "string or 'Unclear / Not specified'",
+      "frequency": "string or 'Unclear / Not specified'",
+      "duration": "string or 'Unclear / Not specified'",
+      "status": "clear" | "unclear",
+      "unclear_fields": ["medicine_name" | "strength" | "dosage" | "frequency" | "duration"],
+      "unclear_note": "specific note if unclear, else ''",
+      "telugu_explanation": "simple Telugu explanation for this medicine"
+    }
+  ]
+}`;
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const payload = {
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [
+            {
+              parts: [
+                { text: 'Carefully read this prescription image. Follow all safety rules and return JSON only.' },
+                { inlineData: { mimeType, data: base64Data } }
+              ]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json'
+          }
+        };
+
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          const errBody = await response.text();
+          throw new Error(`API Error (${response.status}): ${errBody.slice(0, 160)}`);
+        }
+
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty response from AI Vision model.');
+
+        return JSON.parse(rawText);
+      }
+
+      // General medicine information search. Never generate personal dosing schedules.
+      function renderMedicineInfo(info) {
+        const esc = value => escapeHtml(String(value || 'Not available / నిర్ధారించలేదు'));
+        const list = value => Array.isArray(value) && value.length
+          ? `<ul>${value.map(item => `<li>${esc(item)}</li>`).join('')}</ul>`
+          : '<p>Not available / నిర్ధారించలేదు</p>';
+        medicineSearchResult.innerHTML = `
+          <article class="medicine-card" style="padding:14px;border:1px solid var(--border);border-radius:var(--radius-md);background:#fff;">
+            <h3>${esc(info.medicine_name)}</h3>
+            <p><strong>Active ingredient / అసలు పదార్థం:</strong> ${esc(info.active_ingredient)}</p>
+            <p><strong>Strength / బలం:</strong> ${esc(info.strength)}</p>
+            <p><strong>Identity check / గుర్తింపు:</strong> ${esc(info.identity_status)}</p>
+            <p><strong>Common uses / సాధారణ ఉపయోగాలు:</strong></p>${list(info.common_uses_telugu)}
+            <p><strong>How it works / ఎలా పనిచేస్తుంది:</strong> ${esc(info.how_it_works_telugu)}</p>
+            <p><strong>Common side effects / సాధారణ దుష్ప్రభావాలు:</strong></p>${list(info.common_side_effects_telugu)}
+            <p><strong>Cautions / జాగ్రత్తలు:</strong></p>${list(info.cautions_telugu)}
+            <p><strong>When to take / ఎప్పుడు వాడాలి:</strong> మందు పేరు ఆధారంగా సమయం నిర్ణయించలేం. మీ ప్రిస్క్రిప్షన్ లేదా లేబుల్‌లో స్పష్టంగా రాసిన సూచనలనే చూడండి. అక్కడ లేకపోతే ఫార్మసిస్ట్‌ను అడగండి.</p>
+            <p style="color:#92400e;"><strong>Verification:</strong> ${esc(info.verification_note)}</p>
+          </article>`;
+      }
+
+      medicineSearchBtn.addEventListener('click', async () => {
+        const query = medicineQueryEl.value.trim();
+        if (!query) { showToast('Enter a medicine name first.'); medicineQueryEl.focus(); return; }
+        const apiKey = localStorage.getItem(STORAGE_API_KEY) || '';
+        const model = localStorage.getItem(STORAGE_MODEL_KEY) || 'gemini-3.8-flash';
+        if (!apiKey) {
+          medicineSearchStatus.textContent = 'Medicine Search కోసం Setup లో Gemini API key add చేయండి.';
+          medicineSearchResult.innerHTML = '';
+          switchScreen('settings');
+          apiKeyInput.focus();
+          return;
+        }
+        medicineSearchBtn.disabled = true;
+        medicineSearchStatus.textContent = 'Searching… / వెతుకుతున్నాం…';
+        medicineSearchResult.innerHTML = '';
+        try {
+          const prompt = `Give general educational information about this medicine query: ${query}. Be conservative. Do not guess a brand's active ingredient or strength. If identity is ambiguous or cannot be verified, clearly say so and ask for exact pack details. Return ONLY JSON with keys: medicine_name, active_ingredient, strength, identity_status, common_uses_telugu (array), how_it_works_telugu, common_side_effects_telugu (array), cautions_telugu (array), verification_note. Use simple Telugu. Do not provide dosage, frequency, duration, morning/night, before/after food, or personalized instructions. State that uses and side effects depend on the exact ingredient and formulation. Never claim verified unless confidently identifiable; if uncertain set identity_status to 'Not verified' and say why.`;
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const response = await fetch(endpoint, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } })
+          });
+          if (!response.ok) throw new Error(`API Error (${response.status}). Check API key, model, and internet.`);
+          const data = await response.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!raw) throw new Error('AI returned an empty result.');
+          renderMedicineInfo(JSON.parse(raw));
+          medicineSearchStatus.textContent = 'General information only. Verify the exact medicine pack with a pharmacist.';
+        } catch (err) {
+          console.error(err);
+          medicineSearchStatus.textContent = err.message || 'Search failed. Try again.';
+        } finally { medicineSearchBtn.disabled = false; }
+      });
+      medicineQueryEl.addEventListener('keydown', event => { if (event.key === 'Enter') medicineSearchBtn.click(); });
+
+      // Analyze Action
+      analyzeBtn.addEventListener('click', async () => {
+        if (!currentImageDataUrl) {
+          showToast('Please upload or capture a prescription image first.');
+          return;
+        }
+
+        const apiKey = localStorage.getItem(STORAGE_API_KEY) || '';
+        const model = localStorage.getItem(STORAGE_MODEL_KEY) || 'gemini-3.8-flash';
+
+        // Never invent results for custom images when no API key is configured
+        if (!apiKey && !currentSampleKey) {
+          showToast('Add your Gemini API key in Setup to scan custom photos.');
+          switchScreen('settings');
+          apiKeyInput.focus();
+          return;
+        }
+
+        analyzeBtn.disabled = true;
+        scannerLoading.classList.add('visible');
+        resultsSection.classList.remove('visible');
+
+        try {
+          let parsed;
+          if (apiKey) {
+            parsed = await analyzeWithGemini(currentImageDataUrl, apiKey, model);
+          } else {
+            // Instant Demo Simulation for the built-in sample prescriptions
+            await new Promise(r => setTimeout(r, 1100));
+            parsed = structuredClone(SAMPLE_PRESCRIPTIONS[currentSampleKey].result);
+          }
+
+          lastResult = parsed;
+          renderResults(parsed);
+          await saveToHistory(parsed, currentImageDataUrl);
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || 'Could not analyze prescription. Check API key or network.');
+        } finally {
+          analyzeBtn.disabled = false;
+          scannerLoading.classList.remove('visible');
+        }
+      });
+
+      // Render Results Safely (XSS-safe textContent / escapeHTML)
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderResults(data) {
+        // Validate the response before touching the page.
+        data = data && typeof data === 'object' ? data : {};
+        const meds = Array.isArray(data.medicines) ? data.medicines : [];
+        const hasUnclear = Boolean(data.has_unclear_items) ||
+          meds.some(m => m && m.status === 'unclear');
+
+        if (unclearAlertBanner) {
+          unclearAlertBanner.style.display = hasUnclear ? 'flex' : 'none';
+        }
+        if (hasUnclear && unclearBannerDesc) {
+          unclearBannerDesc.textContent = data.unclear_summary ||
+            'Some medicine details could not be read clearly. Please verify them with a pharmacist.';
+        }
+        if (teluguSummaryText) {
+          teluguSummaryText.textContent = data.telugu_summary ||
+            'వివరణ అందుబాటులో లేదు. దయచేసి డాక్టర్ లేదా ఫార్మసిస్ట్‌ను సంప్రదించండి.';
+        }
+        if (generalInstructionsEl) {
+          generalInstructionsEl.textContent = data.general_instructions || 'None noted.';
+        }
+        if (medCountEl) medCountEl.textContent = String(meds.length);
+
+        if (medicineListEl) {
+          if (!meds.length) {
+            medicineListEl.innerHTML = `
+              <div class="empty-state">
+                <p><strong>No medicine lines could be clearly identified.</strong></p>
+                <p>Please use a clearer photo and confirm the prescription with a pharmacist.</p>
+              </div>`;
+          } else {
+            medicineListEl.innerHTML = meds.map((m, i) => {
+              m = m && typeof m === 'object' ? m : {};
+              const unclear = m.status === 'unclear';
+              const fields = [
+                ['Strength', m.strength],
+                ['Dosage', m.dosage],
+                ['Frequency', m.frequency],
+                ['Duration', m.duration]
+              ];
+              const safe = value => escapeHtml(value || 'Not specified');
+              return `
+                <article class="medicine-card ${unclear ? 'unclear' : ''}" style="padding:14px;margin:10px 0;border:1px solid var(--border);border-radius:var(--radius-md);background:#fff;">
+                  <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">
+                    <h3 style="margin:0 0 10px;">${i + 1}. ${safe(m.medicine_name || 'Medicine name unclear')}</h3>
+                    <span class="step-badge">${unclear ? 'Please verify' : 'Read from image'}</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+                    ${fields.map(([label, value]) => `<div><small style="color:var(--text-muted);">${label}</small><div>${safe(value)}</div></div>`).join('')}
+                  </div>
+                  <p class="telugu" style="margin:10px 0 0;color:var(--text-muted);">వాడే సమయం: పై Frequency/Dosage వివరాలు ప్రిస్క్రిప్షన్‌లో కనిపించినంతవరకే. స్పష్టంగా లేకపోతే ఊహించవద్దు; ఫార్మసిస్ట్‌ను నిర్ధారించండి.</p>
+                  ${m.unclear_note ? `<p style="margin:10px 0;color:#92400e;">${safe(m.unclear_note)}</p>` : ''}
+                  ${m.telugu_explanation ? `<p class="telugu" style="margin:10px 0 0;">${safe(m.telugu_explanation)}</p>` : ''}
+                </article>`;
+            }).join('');
+          }
+        }
+
+        if (resultsSection) {
+          resultsSection.classList.add('visible');
+          resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      // Keep a small local history on this device.
+      async function saveToHistory(data, imageDataUrl) {
+        try {
+          const history = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || '[]');
+          const item = {
+            id: Date.now(),
+            date: new Date().toISOString(),
+            label: data.prescription_label || 'Prescription Scan',
+            summary: data.telugu_summary || '',
+            medicines: Array.isArray(data.medicines) ? data.medicines : [],
+            thumbnail: await createThumbnail(imageDataUrl)
+          };
+          history.unshift(item);
+          localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(history.slice(0, 30)));
+          updateHistoryCounts();
+        } catch (err) {
+          console.warn('Could not save scan history:', err);
+          showToast('Result displayed, but this scan could not be saved to history.');
+        }
+      }
+
+      function getHistory() {
+        try {
+          const value = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || '[]');
+          return Array.isArray(value) ? value : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function updateHistoryCounts() {
+        const count = getHistory().length;
+        const navCount = document.getElementById('nav-history-count');
+        const bottomCount = document.getElementById('bottom-history-count');
+        if (navCount) navCount.textContent = String(count);
+        if (bottomCount) bottomCount.textContent = String(count);
+      }
+
+      function renderHistory() {
+        if (!historyListEl) return;
+        const query = (historySearchEl?.value || '').trim().toLowerCase();
+        const entries = getHistory().filter(item => {
+          const text = [
+            item.label, item.summary,
+            ...(Array.isArray(item.medicines) ? item.medicines.map(m => m.medicine_name || '') : [])
+          ].join(' ').toLowerCase();
+          return text.includes(query);
+        });
+
+        if (!entries.length) {
+          historyListEl.innerHTML = '<div class="empty-state"><p>No saved scans found.</p></div>';
+          updateHistoryCounts();
+          return;
+        }
+
+        historyListEl.innerHTML = entries.map(item => {
+          const date = item.date ? new Date(item.date).toLocaleString() : '';
+          const names = Array.isArray(item.medicines)
+            ? item.medicines.map(m => escapeHtml(m.medicine_name || 'Unclear medicine')).join(', ')
+            : '';
+          return `
+            <article class="history-item" style="display:flex;gap:12px;padding:12px;border-bottom:1px solid var(--border);">
+              ${item.thumbnail ? `<img src="${item.thumbnail}" alt="Prescription thumbnail" style="width:72px;height:72px;object-fit:cover;border-radius:10px;">` : ''}
+              <div style="min-width:0;">
+                <strong>${escapeHtml(item.label || 'Prescription Scan')}</strong>
+                <p class="subtitle" style="margin:4px 0;">${escapeHtml(date)}</p>
+                <p style="margin:4px 0;">${names}</p>
+                <p class="telugu" style="margin:4px 0;">${escapeHtml(item.summary || '')}</p>
+              </div>
+            </article>`;
+        }).join('');
+        updateHistoryCounts();
+      }
+
+      if (historySearchEl) {
+        historySearchEl.addEventListener('input', renderHistory);
+      }
+
+      if (clearHistoryBtn) {
+        clearHistoryBtn.addEventListener('click', () => {
+          if (!getHistory().length) {
+            showToast('History is already empty.');
+            return;
+          }
+          if (confirm('Delete all saved scan history from this device?')) {
+            localStorage.removeItem(STORAGE_HISTORY_KEY);
+            renderHistory();
+            showToast('Scan history cleared.');
+          }
+        });
+      }
+
+      if (speakTeluguBtn) {
+        speakTeluguBtn.addEventListener('click', () => {
+          const text = teluguSummaryText?.textContent?.trim();
+          if (!text) {
+            showToast('No Telugu explanation is available yet.');
+            return;
+          }
+          if (!('speechSynthesis' in window)) {
+            showToast('Text-to-speech is not supported in this browser.');
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'te-IN';
+          window.speechSynthesis.speak(utterance);
+        });
+      }
+
+
+      // Hospital/shop portal prototype. Replace with authenticated backend before production.
+      const PORTAL_KEY = 'mediscan_portal_demo_v1';
+      const portalRead = () => { try { const d=JSON.parse(localStorage.getItem(PORTAL_KEY) || '{"hospitals":[],"orders":[],"medicines":[]}'); d.hospitals ||= []; d.orders ||= []; d.medicines ||= []; return d; } catch(e) { return {hospitals:[],orders:[],medicines:[]}; } };
+      const portalSave = d => localStorage.setItem(PORTAL_KEY, JSON.stringify(d));
+      const byId = id => document.getElementById(id);
+      byId('show-register').onclick = () => { byId('hospital-register').style.display='block'; byId('portal-login').style.display='none'; };
+      byId('show-login').onclick = () => { byId('portal-login').style.display='block'; byId('hospital-register').style.display='none'; };
+      byId('register-hospital').onclick = () => {
+        const d=portalRead(), name=byId('reg-hospital').value.trim(), person=byId('reg-person').value.trim(), phone=byId('reg-phone').value.trim(), email=byId('reg-email').value.trim(), location=byId('reg-location').value.trim();
+        if(!name||!person||!phone||!email||!location){byId('register-status').textContent='Please fill all required details.';return;}
+        if(d.hospitals.length>=20){byId('register-status').textContent='Maximum 20 hospital registrations reached.';return;}
+        if(d.hospitals.some(h=>h.name.toLowerCase()===name.toLowerCase()||h.phone===phone)){byId('register-status').textContent='Hospital name or phone already registered.';return;}
+        const file=byId('reg-photo').files[0]; const hospital={id:'H'+Date.now(),name,person,phone,email,location,photoName:file?file.name:'',approved:false,createdAt:new Date().toISOString()}; d.hospitals.push(hospital);portalSave(d);byId('register-status').textContent='Registration submitted. Admin approval pending.';
+      };
+      byId('portal-login-btn').onclick = () => {
+        const role=byId('portal-role').value, d=portalRead(), name=byId('login-hospital').value.trim(), phone=byId('login-phone').value.trim();
+        if(role==='hospital'){const h=d.hospitals.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.phone===phone);if(!h){byId('login-status').textContent='Hospital details not found.';return;}if(!h.approved){byId('login-status').textContent='Admin approval pending. Please wait.';return;}showDashboard(role,h,d);}
+        else if(role==='admin'){showDashboard(role,null,d);}
+        else if(role==='shop'||role==='delivery'){showDashboard(role,null,d);}
+      };
+      function showDashboard(role,h,d){byId('portal-dashboard').style.display='block';byId('dashboard-title').textContent=role==='hospital'?h.name:role==='shop'?'Medical Shop Dashboard':role==='delivery'?'Delivery Dashboard':'Admin Dashboard';byId('dashboard-subtitle').textContent=role==='hospital'?'Hospital account • '+h.location:'MediScan management';let html='';
+        if(role==='admin'){html='<h3>Hospital approvals ('+d.hospitals.length+'/20)</h3>'+ (d.hospitals.map(x=>'<div class="card" style="margin-top:8px"><b>'+escapeHtml(x.name)+'</b><p>'+escapeHtml(x.person)+' • '+escapeHtml(x.phone)+' • '+escapeHtml(x.email)+'</p><p>'+escapeHtml(x.location)+'</p><p>Status: '+(x.approved?'Approved':'Pending')+'</p>'+(x.approved?'':'<button class="btn btn-primary btn-sm" data-approve="'+x.id+'">Approve</button>')+'</div>').join('')||'<p>No registrations yet.</p>')+'<section class="card" style="margin-top:18px"><h3>Medicine Inventory / మందుల నిర్వహణ</h3><p class="subtitle">Add, update or delete medicines. Enter verified pack details and shop price.</p><input class="input-control" id="inv-id" type="hidden"><label>Medicine name / Brand + Generic</label><input class="input-control" id="inv-name" placeholder="e.g. Brand (generic)"><label style="display:block;margin-top:8px">Composition</label><input class="input-control" id="inv-composition" placeholder="Active ingredients"><label style="display:block;margin-top:8px">Strength</label><input class="input-control" id="inv-strength" placeholder="e.g. 500 mg"><label style="display:block;margin-top:8px">Form</label><select class="input-control" id="inv-form"><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Injection</option><option>Cream</option><option>Ointment</option><option>Drops</option><option>Other</option></select><label style="display:block;margin-top:8px">Company / Manufacturer</label><input class="input-control" id="inv-company" placeholder="Company name"><label style="display:block;margin-top:8px">Purchase price (₹)</label><input class="input-control" id="inv-cost" type="number" min="0" step="0.01"><label style="display:block;margin-top:8px">Selling price (₹)</label><input class="input-control" id="inv-price" type="number" min="0" step="0.01"><label style="display:block;margin-top:8px">Stock quantity</label><input class="input-control" id="inv-stock" type="number" min="0" step="1"><label style="display:block;margin-top:8px">Uses / Description (general information)</label><textarea class="input-control" id="inv-uses" rows="2" placeholder="Verified general uses; no dosage instructions"></textarea><button class="btn btn-primary" id="inv-save" style="margin-top:12px">Save Medicine</button> <button class="btn btn-secondary" id="inv-clear" style="margin-top:12px">Clear</button><p class="subtitle" id="inv-status"></p></section><h3 style="margin-top:18px">Medicine list ('+d.medicines.length+')</h3>'+renderInventory(d.medicines)+'<h3 style="margin-top:18px">All orders</h3>'+renderOrders(d.orders);}
+        else if(role==='hospital'){html='<p>Orders placed by this hospital are visible only in this hospital account.</p><h3>Place medicine order</h3><label>Choose medicine from shop inventory</label><select class="input-control" id="order-med">'+medicineOptions(d.medicines)+'<option value="">Other / not listed (type below)</option></select><input class="input-control" id="order-custom-med" style="margin-top:8px" placeholder="If not listed, enter medicine name"><label style="display:block;margin-top:8px">Quantity</label><input class="input-control" id="order-qty" type="number" min="1" value="1"><label style="display:block;margin-top:8px">Notes</label><input class="input-control" id="order-notes" placeholder="Optional notes"><button class="btn btn-primary" id="place-order" style="margin-top:10px">Send Order to Medical Shop</button><h3 style="margin-top:18px">My hospital orders</h3>'+renderOrders(d.orders.filter(o=>o.hospitalId===h.id));}
+        else if(role==='shop'){html='<h3>Incoming hospital orders</h3>'+renderOrders(d.orders)+'<p class="subtitle">Orders from all approved hospitals are routed to this single medical shop.</p>'; }
+        else {html='<h3>Delivery assignments</h3>'+renderOrders(d.orders.filter(o=>o.status==='Ready for delivery'||o.status==='Assigned'));}
+        byId('dashboard-content').innerHTML=html;
+        document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>{const x=portalRead(),v=x.hospitals.find(z=>z.id===b.dataset.approve);if(v)v.approved=true;portalSave(x);showDashboard('admin',null,x);});
+        const invSave=byId('inv-save');if(invSave)invSave.onclick=()=>{const x=portalRead(),id=byId('inv-id').value,name=byId('inv-name').value.trim(),composition=byId('inv-composition').value.trim(),strength=byId('inv-strength').value.trim(),company=byId('inv-company').value.trim(),cost=Number(byId('inv-cost').value),price=Number(byId('inv-price').value),stock=Number(byId('inv-stock').value),uses=byId('inv-uses').value.trim(),form=byId('inv-form').value;if(!name||!composition||!strength||!company||byId('inv-cost').value===''||byId('inv-price').value===''||byId('inv-stock').value===''){byId('inv-status').textContent='Please fill name, composition, strength, company, prices and stock.';return;}if(cost<0||price<0||stock<0){byId('inv-status').textContent='Values cannot be negative.';return;}const med={id:id||'M'+Date.now(),name,composition,strength,form,company,cost,price,stock,uses};const index=x.medicines.findIndex(m=>m.id===med.id);if(index>=0)x.medicines[index]=med;else x.medicines.push(med);portalSave(x);showDashboard('admin',null,x);};
+        const invClear=byId('inv-clear');if(invClear)invClear.onclick=()=>showDashboard('admin',null,portalRead());
+        document.querySelectorAll('[data-inv-edit]').forEach(b=>b.onclick=()=>{const x=portalRead(),m=x.medicines.find(z=>z.id===b.dataset.invEdit);if(!m)return;byId('inv-id').value=m.id;byId('inv-name').value=m.name;byId('inv-composition').value=m.composition;byId('inv-strength').value=m.strength;byId('inv-form').value=m.form;byId('inv-company').value=m.company;byId('inv-cost').value=m.cost;byId('inv-price').value=m.price;byId('inv-stock').value=m.stock;byId('inv-uses').value=m.uses||'';byId('inv-save').textContent='Update Medicine';byId('inv-name').scrollIntoView({behavior:'smooth',block:'center'});});
+        document.querySelectorAll('[data-inv-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this medicine from inventory?'))return;const x=portalRead();x.medicines=x.medicines.filter(m=>m.id!==b.dataset.invDelete);portalSave(x);showDashboard('admin',null,x);});
+        const place=byId('place-order');if(place)place.onclick=()=>{const x=portalRead(),chosen=byId('order-med').value,custom=byId('order-custom-med')?.value.trim()||'',med=chosen||custom,qty=Math.max(1,Number(byId('order-qty').value)||1);if(!med){alert('Choose or enter a medicine name');return;}const product=x.medicines.find(m=>m.id===chosen);x.orders.unshift({id:'O'+Date.now(),hospitalId:h.id,hospitalName:h.name,medicine:product?product.name:med,medicineId:product?.id||'',unitPrice:product?.price??null,quantity:qty,notes:byId('order-notes').value,status:'Received',createdAt:new Date().toLocaleString()});portalSave(x);showDashboard('hospital',h,x);};
+      }
+      function renderInventory(items){return items.length?items.map(m=>'<div class="card" style="margin-top:8px"><b>'+escapeHtml(m.name)+'</b><p>'+escapeHtml(m.composition)+' • '+escapeHtml(m.strength)+' • '+escapeHtml(m.form)+'</p><p>'+escapeHtml(m.company)+' • Price: ₹'+Number(m.price).toFixed(2)+' • Stock: '+m.stock+'</p><p>'+(Number(m.stock)>0?'In stock':'Out of stock')+'</p><button class="btn btn-secondary btn-sm" data-inv-edit="'+m.id+'">Edit</button> <button class="btn btn-secondary btn-sm" data-inv-delete="'+m.id+'">Delete</button></div>').join(''):'<p>No medicines added yet.</p>';}
+      function medicineOptions(items){return items.map(m=>'<option value="'+m.id+'">'+escapeHtml(m.name)+' • ₹'+Number(m.price).toFixed(2)+' • '+(Number(m.stock)>0?'In stock':'Out of stock')+'</option>').join('');}
+      function renderOrders(orders){return orders.length?orders.map(o=>'<div class="card" style="margin-top:8px"><b>'+escapeHtml(o.medicine)+'</b><p>'+escapeHtml(o.hospitalName)+' • Qty: '+o.quantity+'</p><p>Status: '+escapeHtml(o.status)+' • '+escapeHtml(o.createdAt)+'</p></div>').join(''):'<p>No orders yet.</p>'; }
+      byId('portal-logout').onclick=()=>{byId('portal-dashboard').style.display='none';};
+      // Search result order shortcut: lets user create a shop order from a medicine result.
+      const resultObserver = new MutationObserver(()=>{if(medicineSearchResult.innerHTML.trim()&&!byId('search-order-hint')){const n=document.createElement('p');n.id='search-order-hint';n.className='subtitle';n.style.marginTop='12px';n.textContent='To place a hospital order, open Hospital / Shop Portal and sign in.';medicineSearchResult.appendChild(n);}});
+      resultObserver.observe(medicineSearchResult,{childList:true,subtree:true});
+
+      // Start-up: safely load saved settings and history counts.
+      loadSettings();
+      updateHistoryCounts();
+    })();
+  </script>
+</body>
+</html>

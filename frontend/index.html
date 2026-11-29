@@ -1,1 +1,906 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b63ce"><title>MediScan AI — Medicine Search & Care Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+    :root {
+      --bg: #f3f7fc;
+      --surface: #ffffff;
+      --surface-soft: #eef5ff;
+      --primary: #0b63ce;
+      --primary-dark: #084b9e;
+      --primary-light: #dbeafe;
+      --accent: #0284c7;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #d9e6f6;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --danger-text: #991b1b;
+      --shadow-sm: 0 2px 8px rgba(11, 99, 206, 0.06);
+      --shadow-md: 0 8px 24px rgba(11, 99, 206, 0.1);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .telugu {
+      font-family: 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.65;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: linear-gradient(135deg, #0b63ce 0%, #0284c7 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 14px rgba(11, 99, 206, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      opacity: 0.92;
+      font-weight: 500;
+    }
+
+    .desktop-nav {
+      display: none;
+      gap: 8px;
+    }
+
+    .nav-pill {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .nav-pill.active,
+    .nav-pill:hover {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .api-badge {
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Safety Disclaimer Banner */
+    .disclaimer-banner {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .disclaimer-banner svg {
+      flex-shrink: 0;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .disclaimer-text {
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .disclaimer-text strong {
+      color: var(--primary-dark);
+    }
+
+    .disclaimer-te {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Screen Switching */
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cfe2ff;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Upload / Camera Zone */
+    .upload-zone {
+      border: 2px dashed #93c5fd;
+      background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .upload-zone.dragover {
+      border-color: var(--primary);
+      background: #dbeafe;
+    }
+
+    .upload-icon-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid #dbeafe;
+    }
+
+    .action-buttons-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s, background 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(11, 99, 206, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1.5px solid #93c5fd;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      border: 1px solid #cfe2ff;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Sample Prescriptions Strip */
+    .samples-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .samples-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sample-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .sample-chip {
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .sample-chip:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sample-chip strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--primary-dark);
+    }
+
+    .sample-chip span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Preview Panel */
+    .preview-panel {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .preview-panel.visible {
+      display: block;
+    }
+
+    .preview-frame {
+      position: relative;
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      max-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-frame img {
+      max-width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .analyze-cta {
+      width: 100%;
+      margin-top: 12px;
+      min-height: 52px;
+      font-size: 1rem;
+    }
+
+    /* Loading Scanner */
+    .scanner-loading {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .scanner-loading.visible {
+      display: block;
+    }
+
+    .pulse-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 4px solid #dbeafe;
+      border-top-color: var(--primary);
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Results Area */
+    .results-section {
+      display: none;
+    }
+
+    .results-section.visible {
+      display: block;
+    }
+
+    .unclear-alert-banner {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .unclear-alert-banner svg {
+      color: #d97706;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .unclear-alert-banner h3 {
+      font-size: 0.96rem;
+      color: var(--warn-text);
+      margin-bottom: 4px;
+    }
+
+    .unclear-alert-banner p {
+      font-size: 0.85rem;
+      color: #78350f;
+    }
+
+    /* Telugu Summary Card */
+    .telugu-summary-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fbff 100%);
+      border: 1.5px solid #93c5fd;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .telugu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .telugu-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 1.04rem;
+    }
+
+    .telugu-body {
+      font-size: 1rem;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    /* Medicine Cards */
+    .medicine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .med-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .med-card.has-unclear {
+      border: 2px dashed var(--warn-border);
+      background: #fffdf7;
+    }
+
+    .med-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .med-index {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .med-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .med-name.unclear-text {
+      color: var(--warn-text);
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .status-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .status-clear {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-unclear {
+      background: #fef3c7;
+      color: var(--warn-text);
+      border: 1px solid #fcd34d;
+    }
+
+    /* Separate 5-Field Grid */
+    .med-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .med-field {
+      background: #f8fbff;
+      border: 1px solid #e2ecf8;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .med-field.field-unclear {
+      background: #fef3c7;
+      border: 1.5px dashed #f59e0b;
+    }
+
+    .field-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 3px;
+    }
+
+    .field-label-te {
+      font-weight: 600;
+      color: var(--primary-dark);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .field-value {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .field-unclear .field-value {
+      color: var(--warn-text);
+    }
+
+    .med-telugu-box {
+      background: #f0f7ff;
+      border: 1px solid #cfe2ff;
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 0.92rem;
+      color: #0f172a;
+    }
+
+    .med-unclear-note {
+      margin-top: 10px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.83rem;
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    /* History Screen */
+    .history-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 99, 206, 0.12);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      flex-shrink: 0;
+    }
+
+    .history-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .history-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .history-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+
+    /* Settings & Guide */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .guide-step {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .guide-step strong {
+      color: var(--primary-dark);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.94rem;
+    }
+
+    .guide-step p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Mobile Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .bottom-nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Desktop Adjustments */
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 24px;
+      }
+      .desktop-nav {
+        display: flex;
+      }
+      .bottom-nav {
+        display: none;
+      }
+      .toast {
+        bottom: 24px;
+      }
+    }
+  <style>
+    #screen-scan, #screen-history, #screen-settings { display:none !important; }
+    .desktop-nav [data-screen="scan"], .desktop-nav [data-screen="history"], .desktop-nav [data-screen="settings"] { display:none !important; }
+  
+.auth-wrap{max-width:540px;margin:24px auto}.field{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin:5px 0 12px;font:inherit;background:white}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.muted{color:var(--text-muted);font-size:.88rem}.hidden{display:none!important}.rowline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--primary-light);color:var(--primary-dark);font-size:.78rem}.tablewrap{overflow:auto}.tablewrap table{width:100%;border-collapse:collapse;font-size:.88rem}.tablewrap th,.tablewrap td{padding:9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}.danger{background:#b91c1c!important}.status{margin:10px 0;padding:10px;border-radius:9px;background:#eff6ff;color:#1e40af}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.topbar .btn{border:1px solid #ffffff66}.searchbox{display:flex;gap:8px}.searchbox input{flex:1;min-width:0}.btn:disabled{opacity:.55;cursor:not-allowed}
+</style></head><body>
+<header class="topbar"><div class="topbar-inner"><div class="brand"><div class="brand-icon" aria-hidden="true">✚</div><div><div class="brand-title">MediScan AI</div><div class="brand-sub">Medicine Search • Hospitals • Medical Shop • Delivery</div></div></div><div class="top-actions"><button class="btn btn-outline btn-sm hidden" id="logout">Logout</button></div></div></header>
+<main class="container"><section class="disclaimer-banner"><div><strong>Medicine information only:</strong> Verify medicine composition and use with a licensed pharmacist or doctor. Do not use this app to diagnose or change prescribed treatment.<div class="disclaimer-te telugu">మందుల వివరాలను డాక్టర్ లేదా ఫార్మసిస్ట్‌తో నిర్ధారించుకోండి. ఈ యాప్ వైద్య సలహాకు ప్రత్యామ్నాయం కాదు.</div></div></section>
+<section id="authView" class="auth-wrap"><div class="card"><h2>Welcome to MediScan AI</h2><p class="subtitle">Sign in with your User ID and password. No customer API key is required.</p><label>User ID</label><input id="loginId" class="field" autocomplete="username" placeholder="Enter User ID"><label>Password</label><input id="loginPassword" class="field" type="password" autocomplete="current-password" placeholder="Enter password"><button class="btn btn-primary" id="loginBtn" style="width:100%">Login</button><p id="loginMsg" class="status hidden"></p><hr style="margin:18px 0;border:0;border-top:1px solid var(--border)"><h3>New customer</h3><div class="grid2"><div><label>Name</label><input id="regName" class="field"></div><div><label>Mobile number</label><input id="regMobile" class="field" inputmode="tel"></div><div><label>New User ID</label><input id="regId" class="field"></div><div><label>Password (8+ characters)</label><input id="regPassword" class="field" type="password"></div></div><label>Location</label><input id="regLocation" class="field" placeholder="Area / City"><button class="btn btn-secondary" id="registerBtn" style="width:100%">Create Customer Account</button><p id="registerMsg" class="status hidden"></p></div>
+<div class="card"><h3>Hospital registration</h3><p class="muted">Maximum 20 hospitals. Admin approval is required before login.</p><div class="grid2"><div><label>Hospital name</label><input id="hName" class="field"></div><div><label>Contact person</label><input id="hPerson" class="field"></div><div><label>Mobile</label><input id="hMobile" class="field" inputmode="tel"></div><div><label>User ID</label><input id="hId" class="field"></div><div><label>Password (8+ characters)</label><input id="hPassword" class="field" type="password"></div><div><label>Location</label><input id="hLocation" class="field"></div></div><button class="btn btn-outline" id="hospitalRegisterBtn" style="width:100%">Submit Hospital Registration</button><p id="hospitalMsg" class="status hidden"></p></div></section>
+<section id="appView" class="hidden"><div class="rowline" style="margin:12px 0 18px"><div><h2 id="welcomeTitle">Dashboard</h2><p id="welcomeSub" class="subtitle"></p></div><span class="pill" id="rolePill"></span></div>
+<section id="customerPanel" class="hidden"><div class="card"><h3>Medicine Search</h3><p class="subtitle telugu">బ్రాండ్ పేరు లేదా జనరిక్ పేరు ద్వారా వెతకండి</p><div class="searchbox"><input id="medicineQuery" class="field" placeholder="Brand / Generic / Composition"><button class="btn btn-primary" id="searchBtn">Search</button></div><div id="medicineResults"></div></div><div class="card"><h3>My Orders</h3><div id="myOrders"></div></div></section>
+<section id="hospitalPanel" class="hidden"><div class="card"><h3>Hospital Medicine Search & Order</h3><div class="searchbox"><input id="hospitalMedicineQuery" class="field" placeholder="Search brand or generic medicine"><button class="btn btn-primary" id="hospitalSearchBtn">Search</button></div><div id="hospitalMedicineResults"></div></div><div class="card"><h3>My Hospital Orders</h3><div id="hospitalOrders"></div></div></section>
+<section id="shopPanel" class="hidden"><div class="card"><h3>Medical Shop — Medicine Inventory</h3><div class="grid2"><div><label>Brand name</label><input id="medBrand" class="field"></div><div><label>Generic name</label><input id="medGeneric" class="field"></div><div><label>Composition</label><input id="medComposition" class="field"></div><div><label>Strength</label><input id="medStrength" class="field"></div><div><label>Form</label><select id="medForm" class="field"><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Injection</option><option>Cream</option><option>Ointment</option><option>Drops</option><option>Other</option></select></div><div><label>Manufacturer</label><input id="medManufacturer" class="field"></div><div><label>Price (₹)</label><input id="medPrice" class="field" type="number" min="0"></div><div><label>Stock</label><input id="medStock" class="field" type="number" min="0"></div></div><label>General uses (verified information only)</label><textarea id="medUses" class="field"></textarea><button class="btn btn-primary" id="addMedicineBtn">Add Medicine</button><p id="shopMsg" class="status hidden"></p></div><div class="card"><h3>Incoming Orders</h3><div id="shopOrders"></div></div></section>
+<section id="deliveryPanel" class="hidden"><div class="card"><h3>Delivery Assignments</h3><div id="deliveryOrders"></div></div></section>
+<section id="adminPanel" class="hidden"><div class="card"><h3>Overview</h3><div class="grid2" id="overview"></div></div><div class="card"><h3>Manage Normal Users</h3><div id="normalUsers"></div></div><div class="card"><h3>Manage Hospitals</h3><div id="hospitals"></div></div><div class="card"><h3>Manage Medicines</h3><p class="muted">Use the Medical Shop panel to add inventory. Medicine records should be checked against reliable product information before marking verified.</p></div><div class="card"><h3>All Orders</h3><div id="adminOrders"></div></div></section>
+<div id="globalMsg" class="status hidden"></div></section></main>
+<script src="config.js"></script><script>
+(()=>{'use strict';const API=(window.MEDISCAN_API_BASE||'').replace(/\/$/,'')+'/api';let token='',me=null,searchCache=[];const $=id=>document.getElementById(id);const show=(id,msg)=>{$(id).textContent=msg;$(id).classList.remove('hidden')};const hide=id=>$(id).classList.add('hidden');const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));async function api(path,opts={}){const res=await fetch(API+path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(opts.headers||{})}});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||'Request failed. Check your connection.');return data}function setSession(data){token=data.token;me=data.user;sessionStorage.setItem('ms_token',token);sessionStorage.setItem('ms_user',JSON.stringify(me));render()}function clearSession(){token='';me=null;sessionStorage.removeItem('ms_token');sessionStorage.removeItem('ms_user');$('authView').classList.remove('hidden');$('appView').classList.add('hidden');$('logout').classList.add('hidden')}
+async function login(){try{const d=await api('/auth/login',{method:'POST',body:JSON.stringify({userId:$('loginId').value,password:$('loginPassword').value})});setSession(d)}catch(e){show('loginMsg',e.message)}}$('loginBtn').onclick=login;$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});$('registerBtn').onclick=async()=>{try{const d=await api('/auth/register',{method:'POST',body:JSON.stringify({name:$('regName').value,mobile:$('regMobile').value,userId:$('regId').value,password:$('regPassword').value,location:$('regLocation').value})});setSession(d)}catch(e){show('registerMsg',e.message)}};$('hospitalRegisterBtn').onclick=async()=>{try{const d=await api('/hospitals/register',{method:'POST',body:JSON.stringify({hospitalName:$('hName').value,name:$('hPerson').value,mobile:$('hMobile').value,userId:$('hId').value,password:$('hPassword').value,location:$('hLocation').value})});show('hospitalMsg',d.message)}catch(e){show('hospitalMsg',e.message)}};$('logout').onclick=clearSession;
+function render(){ $('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('logout').classList.remove('hidden');$('welcomeTitle').textContent='Welcome, '+me.name;$('welcomeSub').textContent=me.user_id+' • '+(me.location||'');$('rolePill').textContent=me.role.toUpperCase();['customer','hospital','shop','delivery','admin'].forEach(r=>$((r==='customer'?'customer':r)+'Panel').classList.toggle('hidden',me.role!==r));loadRole()}
+async function loadRole(){try{if(me.role==='customer'){await searchMedicines();await loadOrders('myOrders')}if(me.role==='hospital'){await searchMedicines('hospital');await loadOrders('hospitalOrders')}if(me.role==='shop'){await loadOrders('shopOrders')}if(me.role==='delivery'){await loadOrders('deliveryOrders')}if(me.role==='admin'){await loadAdmin()}}catch(e){show('globalMsg',e.message)}}
+function medicineCards(items,target){$(target).innerHTML=items.length?items.map(m=>`<div class="card"><div class="rowline"><strong>${esc(m.brand_name)}</strong><span class="pill">${m.verified?'Verified':'Not verified'}</span></div><p class="muted">Generic: ${esc(m.generic_name)} • ${esc(m.strength)} • ${esc(m.form)}</p><p>${esc(m.composition)}</p><p class="muted">${esc(m.manufacturer||'Manufacturer not listed')} • Stock: ${m.stock}</p><p>${esc(m.uses||'Uses not supplied')}</p><button class="btn btn-primary btn-sm" data-order="${m.id}">Order</button></div>`).join(''):'<p class="muted">No matching medicine records found. Ask a pharmacist to verify the medicine.</p>';$(target).querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>placeOrder(b.dataset.order,items.find(x=>String(x.id)===b.dataset.order)))}async function searchMedicines(which='customer'){const q=$(which==='hospital'?'hospitalMedicineQuery':'medicineQuery').value||'';const d=await api('/medicines?q='+encodeURIComponent(q));searchCache=d.medicines;medicineCards(d.medicines,which==='hospital'?'hospitalMedicineResults':'medicineResults')}$('searchBtn').onclick=()=>searchMedicines();$('hospitalSearchBtn').onclick=()=>searchMedicines('hospital');$('medicineQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchMedicines()});$('hospitalMedicineQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchMedicines('hospital')});async function placeOrder(id,m){const quantity=Number(prompt('Quantity?', '1'));if(!Number.isInteger(quantity)||quantity<1)return;try{await api('/orders',{method:'POST',body:JSON.stringify({medicineId:id,medicineText:m?.brand_name,quantity})});alert('Order placed successfully.');await loadOrders(me.role==='hospital'?'hospitalOrders':'myOrders')}catch(e){alert(e.message)}}
+function orderTable(orders,target,canUpdate=false){$(target).innerHTML=orders.length?'<div class="tablewrap"><table><thead><tr><th>Order</th><th>Hospital / Customer</th><th>Medicine</th><th>Qty</th><th>Status</th>'+(canUpdate?'<th>Update</th>':'')+'</tr></thead><tbody>'+orders.map(o=>`<tr><td>${esc(o.order_code)}</td><td>${esc(o.hospital_name||o.customer_name||'Customer')}</td><td>${esc(o.medicine_text)}</td><td>${o.quantity}</td><td>${esc(o.status)}</td>${canUpdate?`<td><select class="field" data-status="${o.id}"><option>Received</option><option>Processing</option><option>Ready for delivery</option><option>Assigned</option><option>Delivered</option><option>Cancelled</option></select></td>`:''}</tr>`).join('')+'</tbody></table></div>':'<p class="muted">No orders yet.</p>';$(target).querySelectorAll('[data-status]').forEach(s=>{s.value=orders.find(o=>String(o.id)===s.dataset.status)?.status||'Received';s.onchange=async()=>{try{await api('/admin/orders/'+s.dataset.status,{method:'PATCH',body:JSON.stringify({status:s.value})});}catch(e){alert(e.message)}}})}async function loadOrders(target){const d=await api('/orders');orderTable(d.orders,target,me.role==='shop'||me.role==='admin')}
+$('addMedicineBtn').onclick=async()=>{try{await api('/admin/medicines',{method:'POST',body:JSON.stringify({brandName:$('medBrand').value,genericName:$('medGeneric').value,composition:$('medComposition').value,strength:$('medStrength').value,form:$('medForm').value,manufacturer:$('medManufacturer').value,price:$('medPrice').value,stock:$('medStock').value,uses:$('medUses').value})});show('shopMsg','Medicine saved.');['medBrand','medGeneric','medComposition','medStrength','medManufacturer','medPrice','medStock','medUses'].forEach(x=>$(x).value='')}catch(e){show('shopMsg',e.message)}};
+async function loadAdmin(){const o=await api('/admin/overview');$('overview').innerHTML=Object.entries({'Normal Users':o.normal_users,'Hospitals':o.hospitals,'Pending Hospitals':o.pending_hospitals,'Total Orders':o.total_orders,'Medicine Count':o.medicine_count}).map(([k,v])=>`<div class="card"><p class="muted">${k}</p><h2>${v}</h2></div>`).join('');const u=await api('/admin/users?role=customer');$('normalUsers').innerHTML=userTable(u.users);const h=await api('/admin/users?role=hospital');$('hospitals').innerHTML=userTable(h.users,true);const ord=await api('/orders');orderTable(ord.orders,'adminOrders',true);document.querySelectorAll('[data-user-status]').forEach(s=>s.onchange=async()=>{try{await api('/admin/users/'+s.dataset.userStatus,{method:'PATCH',body:JSON.stringify({status:s.value})});}catch(e){alert(e.message)}})}function userTable(users,hospital=false){return users.length?'<div class="tablewrap"><table><thead><tr><th>Name</th><th>User ID</th><th>Mobile</th><th>Location</th><th>Status</th><th>Action</th></tr></thead><tbody>'+users.map(u=>`<tr><td>${esc(u.name)}${hospital?'<br>'+esc(u.hospital_name):''}</td><td>${esc(u.user_id)}</td><td>${esc(u.mobile)}</td><td>${esc(u.location)}</td><td>${esc(u.status)}</td><td><select class="field" data-user-status="${u.id}"><option value="active" ${u.status==='active'?'selected':''}>Approve / Active</option><option value="pending" ${u.status==='pending'?'selected':''}>Pending</option><option value="blocked" ${u.status==='blocked'?'selected':''}>Block</option></select></td></tr>`).join('')+'</tbody></table></div>':'<p class="muted">No records.</p>'}
+(async()=>{try{const t=sessionStorage.getItem('ms_token'),u=sessionStorage.getItem('ms_user');if(t&&u){token=t;me=JSON.parse(u);await api('/me');render()}}catch{clearSession()}})();
+})();
+</script></body></html>
